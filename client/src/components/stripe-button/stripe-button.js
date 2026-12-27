@@ -2,7 +2,7 @@ import React from 'react';
 import StripeCheckout from 'react-stripe-checkout';
 import axios from 'axios';
 
-const StripeCheckoutButton = ({ price }) => {
+const StripeCheckoutButton = ({ price, cartItems }) => {
     const priceForStripe = price * 100;
     const publishableKey = 'pk_test_CViqIHGnYOewhxJHT740X0iS00zaaFsQMt';
 
@@ -11,16 +11,16 @@ const StripeCheckoutButton = ({ price }) => {
             url: '/payment',
             method: 'post',
             data: {
-                amount: priceForStripe,
-                token,
+                tokenId: token.id,
+                expectedAmount: priceForStripe,
+                items: cartItems.map(({ id, quantity }) => ({ id, quantity })),
             },
         })
-            .then((response) => {
+            .then(() => {
                 alert('Payment successful');
             })
-            .catch((error) => {
-                console.log('Payment error: ', JSON.parse(error));
-                alert('There was an issue with your payment.');
+            .catch(() => {
+                alert('There was an issue with your payment. Please check your cart and try again.');
             });
     };
 
@@ -30,8 +30,8 @@ const StripeCheckoutButton = ({ price }) => {
             name="CRWN Clothing"
             billingAddress
             shippingAddress
-            image="http://svgshare.com/i/CUz.svg"
-            description={`Your total is £${price}`}
+            image="https://svgshare.com/i/CUz.svg"
+            description={`Your total is $${price}`}
             amount={priceForStripe}
             panelLabel="Pay Now"
             token={onToken}
